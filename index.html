@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSWT Member Verification</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; text-align: center; padding: 16px; box-sizing: border-box; }
+    .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 400px; width: 100%; }
+    .success { color: #2e7d32; font-size: 48px; margin: 0; line-height: 1; }
+    .error { color: #c62828; font-size: 60px; margin: 0; }
+    .member-photo { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid #2e7d32; margin: 14px auto 8px; display: block; background: #eee; }
+    h1 { font-size: 24px; color: #333; margin: 10px 0 5px; }
+    p { color: #666; font-size: 16px; }
+    .member-details { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; text-align: left; }
+    .member-details p { margin: 8px 0; color: #333; }
+    .label { font-weight: bold; color: #555; }
+  </style>
+</head>
+<body>
+  <div class="card" id="content">
+    <h1>Verifying...</h1>
+    <p>Please wait while we check the membership details.</p>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIhj2MqRPQ9mZ-XkKIlt1ze5XBtuSP8D5TAiFTAOhxMdpglRHwMvXl632LI7EVwBzW/exec";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const memberId = (urlParams.get("id") || "").trim();
+    const token = (urlParams.get("token") || "").trim();
+
+    if (!token) {
+      showResult({ valid: false, message: "No verification token provided in the URL." });
+    } else {
+      const apiUrl =
+        APPS_SCRIPT_URL +
+        "?mode=api&id=" + encodeURIComponent(memberId) +
+        "&token=" + encodeURIComponent(token);
+
+      fetch(apiUrl, { method: "GET", credentials: "omit", redirect: "follow" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(showResult)
+        .catch(() => showError());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showResult(data) {
+      const content = document.getElementById("content");
+      if (data && data.valid) {
+        const photoHtml = data.photoUrl
+          ? `<img class="member-photo" src="${escapeHtml(data.photoUrl)}" alt="Member Photo" onerror="this.style.display='none'">`
+          : "";
+
+        content.innerHTML = `
+          <div class="success">✔</div>
+          ${photoHtml}
+          <h1>Verified Member</h1>
+          <p style="color:#2e7d32; font-weight:bold;">Active Membership</p>
+          <div class="member-details">
+            <p><span class="label">Name:</span> ${escapeHtml(data.fullName)}</p>
+            <p><span class="label">Member ID:</span> ${escapeHtml(data.memberID)}</p>
+            <p><span class="label">Status:</span> ${escapeHtml(data.status)}</p>
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="error">✖</div>
+          <h1>Verification Failed</h1>
+          <p>${escapeHtml((data && data.message) || "Invalid verification link.")}</p>
+        `;
+      }
+    }
+
+    function showError() {
+      document.getElementById("content").innerHTML =
+        `<div class="error">✖</div><h1>System Error</h1><p>Could not connect to the database.</p>`;
+    }
+  </script>
+</body>
+</html>
