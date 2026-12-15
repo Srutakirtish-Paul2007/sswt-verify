@@ -36,9 +36,10 @@
       const apiUrl =
         APPS_SCRIPT_URL +
         "?mode=api&id=" + encodeURIComponent(memberId) +
-        "&token=" + encodeURIComponent(token);
+        "&token=" + encodeURIComponent(token) +
+        "&_t=" + Date.now();
 
-      fetch(apiUrl, { method: "GET", credentials: "omit", redirect: "follow" })
+      fetch(apiUrl, { method: "GET", credentials: "omit", cache: "no-store", redirect: "follow" })
         .then((res) => {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
@@ -60,7 +61,7 @@
       const content = document.getElementById("content");
       if (data && data.valid) {
         const photoHtml = data.photoUrl
-          ? `<img class="member-photo" src="${escapeHtml(data.photoUrl)}" alt="Member Photo" onerror="this.style.display='none'">`
+          ? `<img class="member-photo" src="${escapeHtml(data.photoUrl)}" alt="Member Photo" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
           : "";
 
         const designationHtml = data.designation
