@@ -63,6 +63,10 @@
           ? `<img class="member-photo" src="${escapeHtml(data.photoUrl)}" alt="Member Photo" onerror="this.style.display='none'">`
           : "";
 
+        const designationHtml = data.designation
+          ? `<p><span class="label">Designation:</span> ${escapeHtml(data.designation)}</p>`
+          : "";
+
         content.innerHTML = `
           <div class="success">✔</div>
           ${photoHtml}
@@ -72,6 +76,7 @@
             <p><span class="label">Name:</span> ${escapeHtml(data.fullName)}</p>
             <p><span class="label">Member ID:</span> ${escapeHtml(data.memberID)}</p>
             <p><span class="label">Role:</span> ${escapeHtml(data.memberType || "Member")}</p>
+            ${designationHtml}
             <p><span class="label">Status:</span> ${escapeHtml(data.status)}</p>
           </div>
         `;
